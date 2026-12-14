@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Compress repeated Keccak padding during adjacent block folds with an exact popcount ledger",
+  "claim": "For an arbitrary type and level-dependent binary combiner fixing the pair (pad,pad), replacing every fully padded subtree by pad gives exactly the dense fold at every level and group, provided the input is constant from m onward. The explicit trimmed evaluator compares g*2^level with m. Charging one operation for each pair having a live child gives work(h,m). For any x=m-1, work(h,x+1)+popcount_low_h(x)+floor(x/2^h)=x+h. At 513 written blocks out of 1024 this gives 521 live operations instead of 1023 per folded coordinate. The revised statement applies trimming to the pinned EthLib checkpoint lane values of real Keccak states, with a common padding state and a neutral pair at each fold.",
+  "novelty": "Witness.layer aliases the final padding slice across all absent blocks. A fixed coordinate of these slices is constant even when its value is nonzero. Adjacent folds preserve this shared suffix with no operation on a completely padded pair. The exact work deficit follows by telescoping low bits of the last written index, including a non-power-of-two live prefix. The savings are 502 operations per coordinate in the example.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/312",
+      "relationship": "Provides the low-variable folding convention."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Alias safety of an in-place dense fold, distinct from skipping subtrees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1123",
+      "relationship": "Budgets dense fold tables and traffic; this specializes to shared suffixes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Compress repeated Keccak padding during adjacent block folds with an exact popcount ledger",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Compared trimmed and dense affine folds mod 257 with random level coefficients for every written prefix of every dyadic size through 1024 and checked exact counts. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/padding-fold.json",
+    "reproduce": "Run pnp check research/submissions/padding-fold.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Compared trimmed and dense affine folds mod 257 with random level coefficients for every written prefix of every dyadic size through 1024 and checked exact counts."
+  },
+  "limitations": "Applies after the block coordinate is exposed, with adjacent index pairing and a common fixed point per level. Does not fold arbitrary nonconstant weights, infer behavior for high-bit-first pairing, or change the commitment. work is the separate level-wise arithmetic ledger, not a runtime bound on Lean evaluation."
+}
