@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Optimal pruning of the Keccak witness input transpose on a partially filled 64-row tile",
+  "claim": "For a tile with m real rows followed by zeros, exchange row/column axes low bit first. At width w=1,2,4,8,16,32, omit a whole 2w-row group when its base is at least m. A bit-level invariant proves the pruned exchange gives the next low-axis transpose and the width-64 expression is the padded transpose. Charge w pair switches per touched group. Among schedules with at least m rows covered at each width, sum w*ceil(m/(2w)) is attained and minimal. At m=32 it is 112 instead of 192 pair switches per lane, saving 2000 across 25 lanes for that tile. The revised statement applies the pruned transpose directly to every bit of the actual pinned EthLib State.get lane for each instance. The universal coverage and work bounds remain and the two numerical examples are supplemental. The revised theorem proves correctness of the complete six-stage pruned transpose on actual pinned EthLib State.get lane bits. The induction composes each stage with the next and covers both actual and zero-padded rows. The group-work lower bound remains. The revised theorem proves correctness of the complete six-stage pruned transpose on actual pinned EthLib State.get lane bits. The induction composes each stage with the next and covers both actual and zero-padded rows. The group-work lower bound remains. The revised theorem proves correctness of the complete six-stage pruned transpose on actual pinned EthLib State.get lane bits. The induction composes each stage with the next and covers both actual and zero-padded rows. The group-work lower bound remains.",
+  "novelty": "The standard descending half-stride loop is correct but spreads activity early. Low-first order clusters the prefix into the smallest possible number of groups simultaneously at every width. tile is indexed by output row q*w+j and column r*w+i, reading q*w+i and r*w+j. The exchange lemma takes outgoing column bit b as the old row bit and outgoing row bit c as the old column bit. It verifies the exact skip condition including partial groups.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+      "relationship": "Establishes the unpruned transpose and optimal binary depth, not active work in a prefix-padded tile."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/281",
+      "relationship": "Covers optimized instruction networks, not this width-dependent pruning bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Optimal pruning of the Keccak witness input transpose on a partially filled 64-row tile",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Simulated the 64-bit mask network for all prefix lengths 0 through 64 and compared active pairs with all 720 possible axis orders. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sparse-butterfly.json",
+    "reproduce": "Run pnp check research/submissions/sparse-butterfly.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Simulated the 64-bit mask network for all prefix lengths 0 through 64 and compared active pairs with all 720 possible axis orders."
+  },
+  "limitations": "Counts two-row butterflies with whole-group pruning, not arbitrary word circuits, CPU instructions or GKR constraints. Uses the logical bit routing of a butterfly, not a second proof of the Rust XOR mask implementation. The input pass has zero padding; later Keccak rounds need not preserve it."
+}
