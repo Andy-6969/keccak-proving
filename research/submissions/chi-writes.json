@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Keccak chi needs exactly seven native in-place updates with no saved wires",
+  "claim": "Number one 5-bit row cyclically. The only instruction allowed is the literal native update i ^= (!next & nextNext) on the CURRENT row, with no ancillas or final permutation. Every straight-line program implementing simultaneous chi on all 32 inputs uses at least seven instructions. Execution order 0,2,4,1,0,3,0 attains seven (the Lean list is last instruction first). The program lifts bitwise to five packed words. In the row-isolated instruction model, 320 rows thus take 2240 updates per Keccak layer. This revision proves both bounds against the pinned EthLib Keccak chi on its actual State and UInt64 lanes. The bitwise transport proves the seven-step implementation on all 25 lanes and restricts any correct packed schedule to the Boolean lower bound.",
+  "novelty": "The lower bound uses no truth-table search over schedules. A one-hot probe at i+2 forces a write at i. In any six-write candidate the repeated target has two controls written once each; their input and output agree on its probe, so neither can ever change there. Two toggles then cancel. With five single writes, choose the last target i. Its controls already have final values, so a probe at i+4 forces a spurious toggle. The 7-update upper witness is the reverse of the reported inverse sequence in #827 and is NOT claimed as new. The contribution is optimality for this restricted destructive instruction set.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/827",
+      "relationship": "Reports the inverse schedule whose reversal supplies our upper witness. No optimality assertion for native updates."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/366",
+      "relationship": "Uses saved original wraparound words rather than destructive gates on five live wires."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/421",
+      "relationship": "Two temporary bits place that evaluation outside the zero-scratch model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Keccak chi needs exactly seven native in-place updates with no saved wires",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Exhausted every length-zero through length-six instruction sequence against the row truth table, and evaluated the seven-step witness on all 32 rows. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/chi-writes.json",
+    "reproduce": "Run pnp check research/submissions/chi-writes.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Exhausted every length-zero through length-six instruction sequence against the row truth table, and evaluated the seven-step witness on all 32 rows."
+  },
+  "limitations": "This does not bound unrestricted AND complexity, circuits with scratch, other controlled gates, inter-row wiring or instruction latency. The Lean theorem concerns one row. Multiplication by 320 presumes disjoint sequential row accounting."
+}
