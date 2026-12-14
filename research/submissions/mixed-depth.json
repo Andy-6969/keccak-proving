@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Simultaneous minimum Keccak stack capacity at every depth cut for heterogeneous replay limits",
+  "claim": "Consider independent requests sorted by maximum legal checkpoint depth; shallower execution is allowed. At cut i let d(i) be cumulative demand. Count reserved capacity in 512-instance blocks, b(i) cumulative blocks bought at or before i. Lean characterizes prefix addressability by monotonicity and b(i) >= ceil(d(i)/512). A single assignment x -> (x/512,x mod 512) works at every cut and reconstructs x. Buying the increments of this minimum curve minimizes the entire stack bill simultaneously for every nonincreasing block tariff. For depth 1,2,3,4,6,8,12,24 and cumulative counts 1,512,513,600,900,1025,1300,1536 the exact minimum is 720896 committed words. The checked allocation now proves that block and row coordinates execute the actual pinned EthLib keccakP on every original request. The cost argument prices prefix capacity at each depth cut.",
+  "novelty": "Depth-dependent admissibility couples the cuts. Filling eight classes separately wastes partially filled blocks. Prefix cells here are shared, with a common injective location for each sorted request. A discrete summation-by-parts certificate prices each cumulative cut by the drop to the next tariff. The witness buys blocks at depths 1,3,8. Pinned stack_log gives the per-instance factors 1024,512,256,256,128,128,64,32 by rounding up 25*(24/depth).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/238",
+      "relationship": "Provides fixed-depth shape accounting; here demand has different latest legal depths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/501",
+      "relationship": "Optimizes size and proof fee without this nested depth eligibility relation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Simultaneous minimum Keccak stack capacity at every depth cut for heterogeneous replay limits",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Checked the cumulative optimum against an independent DP allowing surplus purchases at every depth on 201 demand curves and recalculated stack powers. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-depth.json",
+    "reproduce": "Run pnp check research/submissions/mixed-depth.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Checked the cumulative optimum against an independent DP allowing surplus purchases at every depth on 201 demand curves and recalculated stack powers."
+  },
+  "limitations": "Workloads can be reordered and split into independent single-block proofs. No setup charge, capacity limit, allocation of other VM columns or permission to mix depths inside a single proof. This is a planner model, not an assertion the VM accepts mixed-depth statements. The Rust price extraction is an external reading."
+}
