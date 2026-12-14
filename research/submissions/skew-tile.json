@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Sharp one-collision layout for cyclic diagonal reads of a banked Keccak transpose tile",
+  "claim": "Split a 64 by 64 witness bit transpose into 32 by 32 tiles. Model 32 independently addressable single-port banks, placing a cell (r,c) at bank (r+p(c)) mod 32, offset c. For any column permutation p, no wrap diagonal r=c+t has 32 distinct banks: the required bank sum 496 fails modulo 32. The Lean proof only assumes the necessary checksum of p. A skew fixing columns 0..15 and cycling 16..31 has inverse row and column decoders, while each diagonal reaches 31 banks on the first 31 columns, misses t+31 mod 32, and duplicates the bank of column 23 at column 31. The revised result checks decoding for actual bits of the pinned EthLib Keccak state lanes as well as reachability and the exact unavoidable diagonal conflict.",
+  "novelty": "A +1 pitch skew gives good row and column behavior but collapses cyclic diagonals into 16 distinct banks. The upper half cycle makes the diagonal indices enumerate 16 even residues followed by 15 odd residues and one repeat. The checksum proves no cyclic row-offset permutation can remove the remaining conflict, so one deferred cell per diagonal is optimal. Per-row and per-column decoding is proved separately.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/6",
+      "relationship": "Bit transpose semantics and depth, not bank routing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1142",
+      "relationship": "Five-bank theta and chi read groups on lanes rather than diagonal access in 32-cell transpose tiles."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Sharp one-collision layout for cyclic diagonal reads of a banked Keccak transpose tile",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Enumerated every diagonal, checking the duplicate, missing bank and distinct count, and checked all row permutations. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/skew-tile.json",
+    "reproduce": "Run pnp check research/submissions/skew-tile.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Enumerated every diagonal, checking the duplicate, missing bank and distinct count, and checked all row permutations."
+  },
+  "limitations": "Hardware design alternative only. The pinned transpose motivates tile dimensions; the diagonal service requirement is an additional design constraint, not attributed to the Rust loop. No claim for noncyclic layouts, replication, simultaneous multi-tile accesses or measured performance. The permutation checksum and its scheduling interpretation are external elementary implications."
+}
