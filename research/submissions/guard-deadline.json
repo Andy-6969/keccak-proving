@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "A finite timeout certificate for the pooled 48-guard Keccak GKR schedule",
+  "claim": "Use the hypothetical pooled widths of #1103: twelve 8-bit guards, twelve 7-bit guards and 24 five-bit guards. Model each attempt by one independent uniform byte, passing on 1, 2 or 8 values respectively. For any ordered list, miss(n,xs) counts length-n byte strings leaving a guard unfinished. The theorem proves 2^n miss(n,xs) 105^length <= 511^n weight(xs), with factors 210,140,112. For the displayed order the timeout probability at 355*(k+20) trials is at most 2^-k for every natural k. In particular a 21,300-trial cap suffices for 40 bits of timeout protection. The revised single claim states the deadline bound for the guard list constructed from the pinned EthLib Keccak round count, with one pair of guards per round.",
+  "novelty": "The mean of 5376 trials does not size a deadline. The multiplicative potential prices each pending guard by 2, 4/3 or 16/15. With s passing byte values and integer price w, 2((256-s)w+105s)=511w. This cancels the branching recurrence without convolution or a union bound over stage deadlines. The product of prices is below 2^20, and 355 steps halve the bound. The arbitrary-list inequality also allows reordering when its product is unchanged.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+      "relationship": "Defines EMBED_BITS = 24 and PRODUCT_BITS = 47 and checks grinds for degree 46 and opening numerator 2."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+      "relationship": "Specifies the two grinding sites. Its additional subfield filter is excluded from this ideal cost."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/1103",
+      "relationship": "Our earlier pooled width allocation optimizes ideal mean cost, not the deadline tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/196",
+      "relationship": "Motivates the two challenge sites."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/796",
+      "relationship": "Bounds a different event, adversarial retries of whole proofs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: A finite timeout certificate for the pooled 48-guard Keccak GKR schedule",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/verifier/src/keccak.rs",
+        "title": "Keccak GKR verifier",
+        "relationship": "Defines EMBED_BITS = 24 and PRODUCT_BITS = 47 and checks grinds for degree 46 and opening numerator 2.",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned upstream revision daa95928 predates the present calculation."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/layer.rs",
+        "title": "Stable prover layer",
+        "relationship": "Specifies the two grinding sites. Its additional subfield filter is excluded from this ideal cost.",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "priority_evidence": "Pinned upstream revision daa95928 predates the present calculation."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Checked the exact byte-string recurrence up to 819 trials, the three contraction identities, the price product and the strict 354/355 half-life boundary using integer arithmetic. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/guard-deadline.json",
+    "reproduce": "Run pnp check research/submissions/guard-deadline.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Checked the exact byte-string recurrence up to 819 trials, the three contraction identities, the price product and the strict 354/355 half-life boundary using integer arithmetic."
+  },
+  "limitations": "Counts honest completion failures in an ideal guard model, not proof soundness, adversarial retries, nonce independence in deployed Rust or the additional subfield rejection. Explicit guard list groups widths; permutation independence of the product is an external reading. No deployment change or optimality claim for the cap."
+}
