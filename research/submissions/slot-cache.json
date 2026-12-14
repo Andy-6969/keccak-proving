@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "Exact prefix-optimal recomputation budget for a slot-major Keccak commitment writer",
+  "claim": "Consider a fully populated batch of B>=2 blocks, S slots, streamed strictly slot-major. Every slot requests blocks 0,...,B-1. One active block result and k<=B-1 cached complete run_block results are available; a miss regenerates the result. In the interval model each reuse must retain its result across the d=B-1 intervening requests. A binary hit stream after the first sweep has at most k hits in every d consecutive endpoints. Lean proves an attained simultaneous maximum k*floor(t/d)+min(t mod d,k) for every prefix t of such a stream. At depth one S=600, B=64, k=16 the minimum is 28656 generations vs 38400 without cache. The revised result proves exact preservation of pinned EthLib rounds even when replayed from a retained prior sweep, together with the prefix-optimal hit ledger.",
+  "novelty": "Keep the first k endpoint residues in every d-cycle, not a fixed set of k block IDs. This achieves 9744 hits versus 9584 from pinning 16 blocks. For the interval reading, at request j each live reservation ends among j+1,...,j+d; keep a result iff its next endpoint was selected. The active result is outside the cache, with an exchange at request boundaries. The Lean argument gives both the sliding-window certificate and all prefix bounds, rather than merely average hit rate.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "Gives the concrete slot-major output layout, but not the retention optimization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/499",
+      "relationship": "Avoids work in witness reconstruction, a different point in the pipeline."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: Exact prefix-optimal recomputation budget for a slot-major Keccak commitment writer",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Exhaustive finite-state scheduling DP for all distances 1 to 7, all capacities and every horizon through 39 matched the formula. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slot-cache.json",
+    "reproduce": "Run pnp check research/submissions/slot-cache.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Exhaustive finite-state scheduling DP for all distances 1 to 7, all capacities and every horizon through 39 matched the formula."
+  },
+  "limitations": "An alternative serial output order under a memory cap. The baseline map_collect stores all results and may use parallelism. Regeneration is charged equally, with no partial results, padding, cross-slot output buffering or prefetch. The theorem concerns the stated interval constraints; the mapping to physical storage is explanatory."
+}
