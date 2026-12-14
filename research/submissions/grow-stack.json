@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "keccak-proving",
+  "kind": "lemma",
+  "title": "In-place doubling of Keccak slot-major commitments with a matching worst-case store bound",
+  "claim": "When the committed stride grows from N to 2N, view memory as cells of N words. For each live slot s, old cell s belongs at 2s and the already computed new half at 2s+1. A descending pass writes the new half and copies the old one except at slot zero. Lean proves the exact address map for all input types and unchanged storage beyond 2S cells. A separate single-cell scatter lower bound gives at least 2S-1 stores in the worst case, even allowing intermediate stores anywhere. For S=600 this is 1199 old-stride cells rather than 1200 in a fresh output. This revision uses pinned EthLib Keccak states. For every 512-instance cell and every Keccak lane, the actual State.get read after resizing equals the old or appended state lane. Lean also verifies the store ledger and matching worst case.",
+  "novelty": "The resizing hazard is aliasing between old and new strides, not within a single transpose or fold. The processed suffix invariant proves every source is read before clobber. The adversary uses old[j]=j and zero appended halves; every destination except cell zero must change. A Hamming-distance argument counts arbitrary single-cell stores, including writes later undone. The design avoids a second full destination while retaining the exact flat layout.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+      "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/262",
+      "relationship": "Specifies the slot-major memory map at a fixed stride."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/344",
+      "relationship": "Proves alias safety for a contracting table; this expands the stride and proves a matching scatter lower bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+      "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem."
+    }
+  ],
+  "research_direction": "Keccak proving optimization: In-place doubling of Keccak slot-major commitments with a matching worst-case store bound",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/daa959283d51d0c63bb85b475db02f271df5ba84/crates/stable_prover/keccak_gkr/src/witness.rs",
+        "title": "Stable Keccak witness layout and run_block",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "Pinned implementation defining the input tiles, 512-instance block, 24 rounds, depth choice and committed slot layout used as design context.",
+        "priority_evidence": "Pinned upstream revision daa95928 predates this analysis."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak/State.lean",
+        "title": "EthLib Keccak State",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned EthLib Keccak state constructor and lane access used in the theorem.",
+        "priority_evidence": "Pinned in the current track policy and predates the result."
+      }
+    ],
+    "discovery_basis": "Compared related work in the Keccak research tree and public pull requests. Simulated the descending writer for all slot counts through 600, including untouched sentinels and the adversarial distance. No exhaustive priority claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/grow-stack.json",
+    "reproduce": "Run pnp check research/submissions/grow-stack.json --lean with the pinned verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB4324DE7093E479398Cad1C4FC971684E1d0A9dB",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex",
+      "model": "GPT-6"
+    },
+    "contributions": "Codex derived the argument, wrote the Lean formalization and performed independent model checks for the contributing account. Simulated the descending writer for all slot counts through 600, including untouched sentinels and the adversarial distance."
+  },
+  "limitations": "Requires capacity for the larger array, externally supplied appended cells, stable old entries, and no live extra VM columns in the expanded region. Not an incremental cryptographic proof or a claim that arbitrary marker vectors are valid Keccak traces. Both store bounds are formal. The adversarial lower bound uses unrestricted data."
+}
